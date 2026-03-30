@@ -1,11 +1,11 @@
 # ============================================================
 # CABECERA
 # ============================================================
-# Alumno: Nombre Apellido
-# URL Streamlit Cloud: https://...streamlit.app
-# URL GitHub: https://github.com/...
+# Alumno: Sofía Sánchez
+# URL Streamlit Cloud: https://bc05spotifyanalytics-kwnavvbchbehdeff6uyw69.streamlit.app/
+# URL GitHub: https://github.com/SSanchezMDA13
 # Nota: se ha consultado con Miguel Taboada y se ha obtenido permiso explícito
-# para modificar la sección de interfaz de Streamlit (eliminar st.code).
+# para modificar la sección de interfaz de Streamlit (eliminar st.code). No se ha utilizado para no complicar más aún el código
 
 # ============================================================
 # IMPORTS
@@ -332,37 +332,23 @@ if prompt := st.chat_input("Ej: ¿Cuál es mi artista más escuchado?"):
 # ============================================================
 #
 # 1. ARQUITECTURA TEXT-TO-CODE
-#    El LLM nunca ve los datos reales. Recibe el system prompt —que describe las
-#    columnas del DataFrame, sus tipos y valores posibles— y la pregunta del usuario.
-#    Con eso devuelve un JSON con tres campos: "tipo", "codigo" e "interpretacion".
-#    El campo "codigo" es código Python como texto, que execute_chart() ejecuta
-#    localmente con exec() sobre el df real, recuperando la variable "fig" que el
-#    código debe haber creado. El LLM sabe que existe "artist_name" pero nunca ve
-#    "Bad Bunny". Esto es deliberado: enviar 15.000 filas consumiría miles de tokens
-#    por pregunta, haría el sistema lento y caro, y expondría datos del usuario a
-#    un servicio externo innecesariamente. El análisis ocurre en local; el LLM
-#    solo aporta la lógica.
+#    El LLM nunca ve los datos reales. Recibe el system prompt —que describe las columnas del DataFrame, sus tipos y valores posibles— y la pregunta del usuario.
+#    Con eso devuelve un JSON con tres campos: "tipo", "codigo" e "interpretacion". El campo "codigo" es código Python como texto, que execute_chart() ejecuta
+#    localmente con exec() sobre el df real, recuperando la variable "fig" que el código debe haber creado. El LLM sabe que existe "artist_name" pero nunca ve
+#    "Bad Bunny". Esto es deliberado: enviar 15.000 filas consumiría miles de tokens por pregunta, haría el sistema lento y caro, y expondría datos del usuario a
+#    un servicio externo innecesariamente. El análisis ocurre en local; el LLM solo aporta la lógica.
 #
 # 2. EL SYSTEM PROMPT COMO PIEZA CLAVE
-#    El prompt y la preparación de datos están acoplados: si en load_data() creo
-#    la columna "season" con valores exactos ('Verano','Invierno','Primavera','Otoño'),
-#    el prompt debe describirla exactamente así o el LLM genera código que falla.
-#    Ejemplo que FUNCIONA: "Compara artistas de verano vs invierno" funciona porque
-#    el prompt describe "season" con sus cuatro valores y el mapa de colores
-#    semántico. Sin esa instrucción, el LLM derivaría la estación desde "ts" con
+#    El prompt y la preparación de datos están acoplados: si en load_data() creo la columna "season" con valores exactos ('Verano','Invierno','Primavera','Otoño'),
+#    el prompt debe describirla exactamente así o el LLM genera código que falla. Ejemplo que FUNCIONA: "Compara artistas de verano vs invierno" funciona porque
+#    el prompt describe "season" con sus cuatro valores y el mapa de colores semántico. Sin esa instrucción, el LLM derivaría la estación desde "ts" con
 #    rangos de meses probablemente incorrectos o inconsistentes con los del df.
-#    Ejemplo que FALLARÍA: si elimino la instrucción de ordenar "year_month"
-#    cronológicamente, "¿cómo ha evolucionado mi escucha mes a mes?" produce un
-#    gráfico con los meses en orden alfabético (Abril, Agosto, Diciembre...) en
-#    lugar de cronológico, haciendo la tendencia completamente ilegible.
+#    Ejemplo que FALLARÍA: si elimino la instrucción de ordenar "year_month" cronológicamente, "¿cómo ha evolucionado mi escucha mes a mes?" produce un
+#    gráfico con los meses en orden alfabético (Abril, Agosto, Diciembre...) en lugar de cronológico, haciendo la tendencia completamente ilegible.
 #
 # 3. EL FLUJO COMPLETO
-#    El usuario escribe una pregunta. get_response() envía a la API de OpenAI el
-#    system prompt y la pregunta; el LLM responde con un string JSON. parse_response()
-#    limpia posibles backticks y lo convierte a diccionario. Si "tipo" es
-#    "fuera_de_alcance" se muestra solo la interpretación en texto. Si es "grafico",
-#    execute_chart() ejecuta el código en un entorno local con acceso a df, pd, px
-#    y go, y devuelve la figura. Streamlit la renderiza con plotly_chart() y muestra
-#    la interpretación debajo. Si algo falla en cualquier paso —JSON mal formado,
-#    código sin "fig", error de ejecución— los bloques try/except muestran un
+#    El usuario escribe una pregunta. get_response() envía a la API de OpenAI el system prompt y la pregunta; el LLM responde con un string JSON. parse_response()
+#    limpia posibles backticks y lo convierte a diccionario. Si "tipo" es "fuera_de_alcance" se muestra solo la interpretación en texto. Si es "grafico",
+#    execute_chart() ejecuta el código en un entorno local con acceso a df, pd, px y go, y devuelve la figura. Streamlit la renderiza con plotly_chart() y muestra
+#    la interpretación debajo. Si algo falla en cualquier paso —JSON mal formado, código sin "fig", error de ejecución— los bloques try/except muestran un
 #    mensaje de error controlado sin exponer el traceback al usuario.
