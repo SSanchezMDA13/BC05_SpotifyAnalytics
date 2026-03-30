@@ -5,7 +5,7 @@
 # URL Streamlit Cloud: https://bc05spotifyanalytics-kwnavvbchbehdeff6uyw69.streamlit.app/
 # URL GitHub: https://github.com/SSanchezMDA13
 # Nota: se ha consultado con Miguel Taboada y se ha obtenido permiso explícito
-# para modificar la sección de interfaz de Streamlit (eliminar st.code). No se ha utilizado para no complicar más aún el código
+# para modificar la sección de interfaz de Streamlit (eliminar st.code). 
 
 # ============================================================
 # IMPORTS
